@@ -1,0 +1,9 @@
+.gradle/
+.tools/
+build/
+*.bat
+tools/simulate_*
+.idea/
+*.iml
+.vscode/
+src/main/resources/com/raidpurpletimeline/seed_twujdziadzio.json

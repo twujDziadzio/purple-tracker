@@ -1,0 +1,70 @@
+plugins {
+    id 'java'
+}
+
+repositories {
+    mavenLocal()
+    maven {
+        url = 'https://repo.runelite.net'
+        content {
+            includeGroupByRegex("net\\.runelite.*")
+        }
+    }
+    mavenCentral()
+}
+
+def runeLiteVersion = '1.13.10'
+
+dependencies {
+    compileOnly group: 'net.runelite', name: 'client', version: runeLiteVersion
+
+    compileOnly 'org.projectlombok:lombok:1.18.30'
+    annotationProcessor 'org.projectlombok:lombok:1.18.30'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation group: 'net.runelite', name: 'client', version: runeLiteVersion
+    testImplementation group: 'net.runelite', name: 'jshell', version: runeLiteVersion
+}
+
+group = 'com.raidpurpletimeline'
+version = '1.0.0'
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release.set(11)
+}
+
+tasks.register('runRuneLiteDev', JavaExec) {
+    group = 'Execution'
+    description = 'Runs RuneLite in --developer-mode with Raid Purple Timeline loaded'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.raidpurpletimeline.RaidPurpleTimelinePluginTest'
+    jvmArgs '-ea', '-Xmx2g'
+    args '--developer-mode'
+}
+
+tasks.register('writeLaunchArgs') {
+    dependsOn 'testClasses'
+    doLast {
+        def cp = sourceSets.test.runtimeClasspath.asPath.replace('\\', '\\\\')
+        def f = file("$buildDir/launch-args.txt")
+        f.parentFile.mkdirs()
+        f.setText("-ea\n-Xmx2g\n-cp\n\"${cp}\"\ncom.raidpurpletimeline.RaidPurpleTimelinePluginTest\n--developer-mode\n", 'UTF-8')
+    }
+}
+
+tasks.register('renderHeadlessDemoFrames', JavaExec) {
+    group = 'Verification'
+    description = 'Renders 100% off-screen (headless RAM) showcase frames and audio WAV for MP4 encoding'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.raidpurpletimeline.HeadlessDemoVideoGenerator'
+    jvmArgs '-Djava.awt.headless=true', '-Xmx1024m'
+}
+
+tasks.register('renderShowcaseScreenshots', JavaExec) {
+    group = 'Verification'
+    description = 'Renders crisp 2x integer-scale PNG screenshots covering every historical contribution tier & Clan View POC'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.raidpurpletimeline.HeadlessScreenshotShowcase'
+    jvmArgs '-Djava.awt.headless=true', '-Xmx1024m'
+}
