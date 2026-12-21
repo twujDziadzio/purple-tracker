@@ -198,8 +198,16 @@ public class PurpleTimelinePanel extends PluginPanel
 		else
 		{
 			double avgPct = (sumPersonal / total) * 100.0;
-			String avgDurPart = durCount > 0 ? (" | " + formatDuration((int) Math.round(sumDuration / (double) durCount))) : "";
-			summaryLabel.setText(String.format(Locale.US, "%d raids | Avg %.2f%%%s | %d purples", total, avgPct, avgDurPart, purples));
+			int avgDurSec = durCount > 0 ? (int) Math.round(sumDuration / (double) durCount) : 0;
+			if (avgDurSec > 0)
+			{
+				double avgEff10h = (sumPersonal / total) * (36000.0 / avgDurSec);
+				summaryLabel.setText(String.format(Locale.US, "%d raids | %.2f p/10h | %s | %dp", total, avgEff10h, formatDuration(avgDurSec), purples));
+			}
+			else
+			{
+				summaryLabel.setText(String.format(Locale.US, "%d raids | Avg %.2f%% | %d purples", total, avgPct, purples));
+			}
 		}
 
 		int contentH = Math.max(120, totalContentHeight(recs));
@@ -404,6 +412,20 @@ public class PurpleTimelinePanel extends PluginPanel
 				return;
 			}
 
+			// Compute min/max effectiveness across displayed raids for standard -> white gradient pill
+			double minEff = Double.MAX_VALUE;
+			double maxEff = -1.0;
+			for (RaidRecord rec : list)
+			{
+				if (rec.getDurationSec() > 0)
+				{
+					double e = rec.getEffectivePersonalProb() * (36000.0 / rec.getDurationSec());
+					if (e < minEff) minEff = e;
+					if (e > maxEff) maxEff = e;
+				}
+			}
+			double effSpan = (maxEff > minEff && minEff < Double.MAX_VALUE) ? (maxEff - minEff) : 0.0;
+
 			Rectangle clip = g.getClipBounds();
 			int curY = 2;
 			for (int i = 0; i < list.size(); i++)
@@ -493,18 +515,48 @@ public class PurpleTimelinePanel extends PluginPanel
 
 				String raidTag = r.getRaidType().name() + (r.getGameKc() > 0 ? " #" + r.getGameKc() : "");
 				String dateStr = formatCompactDate(r.getTimestampMs());
-				String estPrefix = r.getDataSource().isEstimated() ? "~" : "";
-				String pctStr = estPrefix + String.format(Locale.US, "%.2f%%", r.getEffectivePersonalProb() * 100.0);
+				boolean hasEff = r.getDurationSec() > 0;
+				double effVal = hasEff ? (r.getEffectivePersonalProb() * (36000.0 / r.getDurationSec())) : 0.0;
+				String effStr = hasEff ? String.format(Locale.US, "%.2f p/10h", effVal) : "-- p/10h";
 
-				// Right-aligned % purple chance
-				int pctW = fm.stringWidth(pctStr);
-				int pctX = tw - pctW - 4;
-				g.setColor(Color.BLACK);
-				g.drawString(pctStr, pctX + 1, textY + 1);
-				g.setColor(purple
-					? (r.isMine() ? new Color(0xf3, 0xe8, 0xff) : new Color(0xfe, 0xf0, 0x8a))
-					: new Color(0xd6, 0xcf, 0xc2));
-				g.drawString(pctStr, pctX, textY);
+				// Right-aligned effectiveness rectangle (standard #2c261d at min -> pure white at max)
+				double effT = (hasEff && effSpan > 0.0)
+					? Math.max(0.0, Math.min(1.0, (effVal - minEff) / effSpan))
+					: (hasEff ? 0.5 : 0.0);
+				Color basePill = new Color(0x2c, 0x26, 0x1d);
+				Color pillBg = new Color(
+					(int) Math.round(basePill.getRed() + (255 - basePill.getRed()) * effT),
+					(int) Math.round(basePill.getGreen() + (255 - basePill.getGreen()) * effT),
+					(int) Math.round(basePill.getBlue() + (255 - basePill.getBlue()) * effT)
+				);
+				Color pillBorder = new Color(
+					(int) Math.round(0x4a + (0xd8 - 0x4a) * effT),
+					(int) Math.round(0x40 + (0xd8 - 0x40) * effT),
+					(int) Math.round(0x33 + (0xd8 - 0x33) * effT)
+				);
+				int pillW = fm.stringWidth(effStr) + 8;
+				int pillH = 15;
+				int pillX = tw - pillW - 3;
+				int pillY = y + 4;
+				g.setColor(pillBg);
+				g.fillRect(pillX, pillY, pillW, pillH);
+				g.setColor(pillBorder);
+				g.drawRect(pillX, pillY, pillW - 1, pillH - 1);
+
+				double pillLum = 0.299 * pillBg.getRed() + 0.587 * pillBg.getGreen() + 0.114 * pillBg.getBlue();
+				if (pillLum > 135.0)
+				{
+					g.setColor(new Color(0x14, 0x11, 0x0d));
+					g.drawString(effStr, pillX + 4, textY - 1);
+				}
+				else
+				{
+					g.setColor(Color.BLACK);
+					g.drawString(effStr, pillX + 5, textY);
+					g.setColor(new Color(0xe2, 0xd9, 0xc8));
+					g.drawString(effStr, pillX + 4, textY - 1);
+				}
+				int pctX = pillX;
 
 				// Left: Raid #KC + Date (or Item short tag on purple/yellow tile)
 				String leftLabel;

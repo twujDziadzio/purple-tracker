@@ -1066,30 +1066,94 @@ public class TimelineChartRenderer
 			drawShadowText(g, zoomTag, padL + plotW, padT + 14, new Color(0xa8, 0x9f, 0x91), fontSmall, "right");
 		}
 
-		// Floating Tooltip for hovered pin / cluster count badge
-		if (hoveredTarget != null && hoveredTarget.tooltipText != null && !hoveredTarget.tooltipText.isEmpty())
+		// Ultra-compact floating tooltip for hovered raid dot/pin (no party names, no item name, no white border)
+		if (hoveredTarget != null)
 		{
 			g.setFont(fontSmall);
 			FontMetrics fm = g.getFontMetrics();
-			int tw = Math.min(width - 24, fm.stringWidth(hoveredTarget.tooltipText) + 16);
-			int ty = (int) Math.round(hoveredTarget.y > padT + 46 ? hoveredTarget.y - 36 : hoveredTarget.y + 18);
-			int tx = Math.max(12, Math.min(width - tw - 10, (int) Math.round(hoveredTarget.x - tw / 2.0)));
-			RoundRectangle2D tipRect = new RoundRectangle2D.Double(tx, ty, tw, 22, 4, 4);
-			g.setColor(new Color(14, 13, 11, 246));
-			g.fill(tipRect);
-			g.setColor(new Color(0xc0, 0x84, 0xfc));
-			g.draw(tipRect);
-			String tipTxt = hoveredTarget.tooltipText;
-			int maxTipW = Math.max(20, tw - 16);
-			if (fm.stringWidth(tipTxt) > maxTipW)
+			if (hoveredTarget.record != null)
 			{
-				while (tipTxt.length() > 3 && fm.stringWidth(tipTxt + "..") > maxTipW)
+				RaidRecord hr = hoveredTarget.record;
+				String hTitle = hr.getRaidType().name() + (hr.getGameKc() > 0 ? " #" + hr.getGameKc() : "");
+				boolean hPurple = hr.isPurpleDropped();
+				String hTag = hPurple ? (hr.isMine() ? "MINE" : "SEEN") : "DRY";
+				Color hAccent = hPurple
+					? (hr.isMine() ? new Color(0xc0, 0x84, 0xfc) : new Color(0xfa, 0xcc, 0x15))
+					: new Color(0x78, 0x6b, 0x59);
+				Color hHdrBg = hPurple
+					? (hr.isMine() ? new Color(0x58, 0x1c, 0x87, 215) : new Color(0x71, 0x3f, 0x12, 205))
+					: new Color(0x3a, 0x33, 0x28, 220);
+				Color hTagCol = hPurple
+					? (hr.isMine() ? new Color(0xe9, 0xd5, 0xff) : new Color(0xfe, 0xf0, 0x8a))
+					: new Color(0xc8, 0xc0, 0xb4);
+
+				java.time.LocalDateTime ldt = java.time.LocalDateTime.ofInstant(
+					java.time.Instant.ofEpochMilli(hr.getTimestampMs()), java.time.ZoneId.systemDefault());
+				String[] shortM = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+				String dtPart = String.format(Locale.US, "%02d %s %02d:%02d",
+					ldt.getDayOfMonth(), shortM[ldt.getMonthValue() - 1], ldt.getHour(), ldt.getMinute());
+				int dSec = hr.getDurationSec();
+				String durPart;
+				if (dSec > 0)
 				{
-					tipTxt = tipTxt.substring(0, tipTxt.length() - 1);
+					int dh = dSec / 3600;
+					int dm = (dSec % 3600) / 60;
+					int ds = dSec % 60;
+					durPart = dh > 0
+						? String.format(Locale.US, " | %dh %02dm %02ds", dh, dm, ds)
+						: String.format(Locale.US, " | %dm %02ds", dm, ds);
 				}
-				tipTxt = tipTxt + "..";
+				else
+				{
+					durPart = "";
+				}
+				String line1 = dtPart + durPart;
+				String line2 = String.format(Locale.US, "P: %.2f%%  T: %.2f%%",
+					hr.getEffectivePersonalProb() * 100.0, hr.getEffectiveTeamProb() * 100.0);
+
+				int tw = Math.max(
+					fm.stringWidth(hTitle) + fm.stringWidth(hTag) + 22,
+					Math.max(fm.stringWidth(line1), fm.stringWidth(line2)) + 14
+				);
+				tw = Math.min(width - 20, Math.max(126, tw));
+				int th = 46;
+				int tx = (int) Math.round(hoveredTarget.x + 14);
+				if (tx + tw > width - 8)
+				{
+					tx = (int) Math.round(hoveredTarget.x - tw - 14);
+				}
+				tx = Math.max(8, Math.min(width - tw - 8, tx));
+				int ty = (int) Math.round(hoveredTarget.y - th / 2.0);
+				ty = Math.max(padT + 2, Math.min(height - th - 6, ty));
+
+				g.setColor(new Color(0, 0, 0, 145));
+				g.fillRect(tx + 2, ty + 2, tw, th);
+				g.setColor(new Color(0x24, 0x1e, 0x16, 246));
+				g.fillRect(tx, ty, tw, th);
+				g.setColor(hHdrBg);
+				g.fillRect(tx + 1, ty + 1, tw - 2, 15);
+				g.setColor(hAccent);
+				g.drawRect(tx, ty, tw - 1, th - 1);
+				g.drawLine(tx + 1, ty + 16, tx + tw - 2, ty + 16);
+
+				drawShadowText(g, hTitle, tx + 6, ty + 12, Color.WHITE, fontSmall, "left");
+				drawShadowText(g, hTag, tx + tw - 5, ty + 12, hTagCol, fontSmall, "right");
+				drawShadowText(g, truncateToWidth(fm, line1, tw - 12), tx + 6, ty + 29, new Color(0xe2, 0xd9, 0xc8), fontSmall, "left");
+				drawShadowText(g, truncateToWidth(fm, line2, tw - 12), tx + 6, ty + 41, new Color(0xc8, 0xc0, 0xb4), fontSmall, "left");
 			}
-			drawShadowText(g, tipTxt, tx + 8, ty + 15, Color.WHITE, fontSmall, "left");
+			else if (hoveredTarget.tooltipText != null && !hoveredTarget.tooltipText.isEmpty())
+			{
+				int tw = Math.min(width - 24, fm.stringWidth(hoveredTarget.tooltipText) + 16);
+				int ty = (int) Math.round(hoveredTarget.y > padT + 46 ? hoveredTarget.y - 36 : hoveredTarget.y + 18);
+				int tx = Math.max(12, Math.min(width - tw - 10, (int) Math.round(hoveredTarget.x - tw / 2.0)));
+				RoundRectangle2D tipRect = new RoundRectangle2D.Double(tx, ty, tw, 22, 4, 4);
+				g.setColor(new Color(14, 13, 11, 246));
+				g.fill(tipRect);
+				g.setColor(new Color(0xc0, 0x84, 0xfc));
+				g.draw(tipRect);
+				String tipTxt = truncateToWidth(fm, hoveredTarget.tooltipText, Math.max(20, tw - 16));
+				drawShadowText(g, tipTxt, tx + 8, ty + 15, Color.WHITE, fontSmall, "left");
+			}
 		}
 
 		lastHitTargets = targets;
@@ -1579,7 +1643,7 @@ public class TimelineChartRenderer
 
 		if (isFreshSynthetic)
 		{
-			lo.avgTxt = "Avg: N/A";
+			lo.avgTxt = "N/A";
 		}
 		else if (avgDurationSec > 0)
 		{
@@ -1587,7 +1651,8 @@ public class TimelineChartRenderer
 			int m = (avgDurationSec % 3600) / 60;
 			int s = avgDurationSec % 60;
 			String dStr = h > 0 ? String.format(Locale.US, "%dh %02dm %02ds", h, m, s) : String.format(Locale.US, "%dm %02ds", m, s);
-			lo.avgTxt = String.format(Locale.US, "Avg: %.2f%% | %s", avgPersonalProb * 100.0, dStr);
+			double effPer10h = avgPersonalProb * (36000.0 / avgDurationSec);
+			lo.avgTxt = String.format(Locale.US, "%.2f%% | %s | %.2f p/10h", avgPersonalProb * 100.0, dStr, effPer10h);
 		}
 		else
 		{
@@ -1620,7 +1685,19 @@ public class TimelineChartRenderer
 		lo.seenDiffBadge = isFreshSynthetic ? "" : ("(" + diffSeenStr + ")");
 		lo.seenLuckVal = isFreshSynthetic ? "N/A" : (formatOrdinal(seenLuckPct) + " pct.");
 		lo.seenDryTxt = isFreshSynthetic ? "Dry: --" : ("Dry: " + drySeenKc + " KC");
-		lo.seenAvgTxt = isFreshSynthetic ? "Avg: N/A" : String.format(Locale.US, "Avg: %.2f%%", avgTeamProb * 100.0);
+		if (isFreshSynthetic)
+		{
+			lo.seenAvgTxt = "N/A";
+		}
+		else if (avgDurationSec > 0)
+		{
+			double teamEffPer10h = avgTeamProb * (36000.0 / avgDurationSec);
+			lo.seenAvgTxt = String.format(Locale.US, "%.2f%% | %.2f p/10h", avgTeamProb * 100.0, teamEffPer10h);
+		}
+		else
+		{
+			lo.seenAvgTxt = String.format(Locale.US, "Avg: %.2f%%", avgTeamProb * 100.0);
+		}
 
 		// Reserve 18px on the right of the SEEN header row for the [-] minimize button
 		int seenHdrW = 11 + sfm.stringWidth("SEEN") + 14 + sfm.stringWidth(lo.seenDryTxt) + 18;
