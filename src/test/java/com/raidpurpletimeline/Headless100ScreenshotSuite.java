@@ -352,9 +352,9 @@ public class Headless100ScreenshotSuite
 			RaidRecord seen = new RaidRecord(RaidType.TFA, 423, BASE_MS + 3600_000L, 4, 210, 690, 0, 0.0788, 0.0240, true, 34679, "horn", "Horn of Bran", "Kamyk", false);
 			seen.setDurationSec(1402);
 			RaidRecord miss = new RaidRecord(RaidType.COX, 88, BASE_MS + 5400_000L, 3, 0, 0, 0, 0.11, 0.036, false, 0, "", "", "twujDziadzio", true);
-			RaidRecord big = new RaidRecord(RaidType.TOA, 12345, BASE_MS + 7200_000L, 8, 25000, 200000, 400, 0.45, 0.056, true, 27277, "shadow", "Tumeken's shadow (uncharged)", "WWWWWWWWWWWW", false);
+			RaidRecord big = new RaidRecord(RaidType.TOA, 12345, BASE_MS + 7200_000L, 8, 25000, 200000, 400, 0.45, 0.056, true, 27277, "shadow", "Tumeken's shadow (uncharged)", "Prox", false);
 			big.setDurationSec(3723);
-			big.setPlayers(Arrays.asList("WWWWWWWWWWWW", "Iron Bob", "Iron Joe", "Kamyk", "Monomer", "Bohuze", "Prox", "Roman"));
+			big.setPlayers(Arrays.asList("Prox", "Iron Bob", "Iron Joe", "Kamyk", "Monomer", "Bohuze", "Elbflo", "Roman"));
 			st.addRecordDirect(dry);
 			st.addRecordDirect(mine);
 			st.addRecordDirect(seen);

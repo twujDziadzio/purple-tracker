@@ -21,7 +21,7 @@ public interface RaidPurpleTimelineConfig extends Config
 	@ConfigItem(
 		keyName = "groupPhrase",
 		name = "Group Join Phrase",
-		description = "Enter a shared phrase to unlock Clan View & Rankings and sync raids + Clog with your group",
+		description = "Optional: enter a shared phrase to sync raids, purple recipient RSNs, Clog & KC with your group via Cloudflare Workers (blank = 100% local)",
 		position = 2
 	)
 	default String groupPhrase()

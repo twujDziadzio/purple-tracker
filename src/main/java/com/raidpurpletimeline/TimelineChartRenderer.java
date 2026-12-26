@@ -1257,7 +1257,7 @@ public class TimelineChartRenderer
 		int minY = padT + 20;
 		int maxY = padT + fullPlotH - 28;
 
-		boolean isPurpleStyle = isClan || aboveCurve;
+		boolean isPurpleStyle = aboveCurve;
 		Color stemCol = isPurpleStyle ? new Color(192, 132, 252, 225) : new Color(250, 204, 21, 215);
 		Color fillCol = isPurpleStyle ? new Color(46, 19, 74, 248) : new Color(48, 38, 12, 246);
 		Color borderCol = isPurpleStyle ? new Color(0xc0, 0x84, 0xfc) : new Color(0xfa, 0xcc, 0x15);

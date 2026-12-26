@@ -587,11 +587,15 @@ public class PurpleTimelinePanel extends PluginPanel
 					leftLabel = kcOnly + " | " + dateStr;
 				}
 
-				// Truncate cleanly if narrow
+				// Truncate cleanly with ellipsis if narrow
 				int maxLeftW = Math.max(30, pctX - leftX - 5);
-				while (leftLabel.length() > 4 && fm.stringWidth(leftLabel) > maxLeftW)
+				if (fm.stringWidth(leftLabel) > maxLeftW)
 				{
-					leftLabel = leftLabel.substring(0, leftLabel.length() - 1);
+					while (leftLabel.length() > 4 && fm.stringWidth(leftLabel + "..") > maxLeftW)
+					{
+						leftLabel = leftLabel.substring(0, leftLabel.length() - 1);
+					}
+					leftLabel = leftLabel + "..";
 				}
 
 				g.setColor(Color.BLACK);
