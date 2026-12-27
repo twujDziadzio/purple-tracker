@@ -28,7 +28,12 @@
 
 ## Effectiveness (`p/10h`) & Sidebar
 
-The sidebar lists your tracked raids with **`All | TFA | CoX | ToA | ToB`** filters and a color-coded **`p/10h`** rectangle (*expected purples per 10 hours of raiding*). Click any row to expand full raid details.
+The sidebar lists your tracked raids with **`All | TFA | CoX | ToA | ToB`** filters and a shaded **`p/10h`** box (*expected purples per 10 hours of raiding*):
+- **Personal %** (e.g. `3.49%`): average personal purple chance per raid.
+- **Raid duration** (e.g. `24m 12s`): average completion time.
+- **Effectiveness** (e.g. `0.86 p/10h`): expected purples per 10 hours of raiding.
+
+Each raid row's **`p/10h`** box scales smoothly from **dark** (lowest in your list) to **white** (highest in your list), with text switching automatically for readability. Click any row to expand full raid details.
 
 ![Effectiveness and Sidebar Guide](docs/effectiveness_sidebar.png)
 
@@ -48,19 +53,19 @@ The sidebar lists your tracked raids with **`All | TFA | CoX | ToA | ToB`** filt
 
 ## How Numbers Are Calculated
 
-- **`exp.` (Expected Purples):** Personal `MINE` sums every tracked live raid's exact chance (`p_i`) and projects the remaining historical KC (`max(0, all-time KC - N_live)`) at your live average personal rate (`p̄_live`). Until at least 1 live raid is tracked, it displays **`N/A`**. **`SEEN`** expected is tracked live raids only.
+- **`exp.` (Expected Purples):** Personal `MINE` sums every tracked live raid's exact chance (`p_i`) and projects the remaining historical KC at your live average personal rate (`p̄_live`). Until at least 1 live raid is tracked, it displays **`N/A`**. **`SEEN`** expected is tracked live raids only.
 
 $$
-\text{exp}_{\text{mine}} = \sum_{i=1}^{N_{\text{live}}} p_i + \max(0,\, \text{all-time KC} - N_{\text{live}}) \times \bar{p}_{\text{live}}
+\text{exp}_{\text{mine}} = \sum_{i=1}^{N_{\text{live}}} p_i + (\text{all-time KC} - N_{\text{live}}) \times \bar{p}_{\text{live}}
 $$
 
-- **Effectiveness (`p/10h`):** Expected purples per 10 hours of raiding, where `p` is purple probability (`0.0–1.0`). Summary values compute `avgProb × (36,000 / avgDurationSec)`. Sidebar pills scale from **`#2c261d`** (min in list) to **`#ffffff`** (max in list), switching text color automatically for contrast.
+- **Effectiveness (`p/10h`):** Expected purples per 10 hours of raiding, where `p` is personal purple probability (`0.0–1.0`). Summary values compute `avgProb × (36,000 / avgDurationSec)`. Sidebar boxes scale smoothly from **dark** (lowest in list) to **white** (highest in list), flipping text color automatically for readability.
 
 $$
 \text{p/10h} = p \times \frac{36,000}{\text{durationSeconds}}
 $$
 
-- **Luck Percentile (Poisson-Binomial mid-P):** `50th pct.` is dead on rate, `< 50th` is dry, `> 50th` is lucky (`X` = random purple count, `k` = actual purples). Exact DP is used for `n <= 600`; larger `n` switches to Poisson / Normal CDF approximation.
+- **Luck Percentile (Poisson-Binomial mid-P):** Calculated **exactly the same way as the Collection Log luck plugin** (`50th pct.` is dead on rate, `< 50th` is dry, `> 50th` is lucky; `X` = random purple count, `k` = actual purples). Exact DP is used for `n <= 600`; larger `n` switches to Poisson / Normal CDF approximation.
 
 $$
 \text{mid-P} = 100 \times \left(P(X < k) + 0.5 \cdot P(X = k)\right)
