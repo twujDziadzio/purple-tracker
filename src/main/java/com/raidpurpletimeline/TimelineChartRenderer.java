@@ -53,14 +53,16 @@ public class TimelineChartRenderer
 		final int addedCount;
 		final String fullDateLabel;
 		final boolean estimated;
+		final RaidRecord rec;
 
-		DayPoint(double xDay, int cumKc, int addedCount, String fullDateLabel, boolean estimated)
+		DayPoint(double xDay, int cumKc, int addedCount, String fullDateLabel, boolean estimated, RaidRecord rec)
 		{
 			this.xDay = xDay;
 			this.cumKc = cumKc;
 			this.addedCount = addedCount;
 			this.fullDateLabel = fullDateLabel;
 			this.estimated = estimated;
+			this.rec = rec;
 		}
 	}
 
@@ -610,7 +612,7 @@ public class TimelineChartRenderer
 				double xDay = evenIndexLayout
 					? (idx / (double) Math.max(1, effectiveRecords.size() - 1))
 					: ((rec.getTimestampMs() - domainStartMsF) / 86_400_000.0);
-				points.add(new DayPoint(xDay, runningPtKc, 1, dayNumToFullLabel(dNum), rec.getDataSource().isEstimated()));
+				points.add(new DayPoint(xDay, runningPtKc, 1, dayNumToFullLabel(dNum), rec.getDataSource().isEstimated(), rec));
 			}
 		}
 
@@ -846,7 +848,8 @@ public class TimelineChartRenderer
 			int x = (int) Math.round(dataX0 + ((p.xDay - visStartDay) / visSpanDays) * dataW);
 			int y = (int) Math.round(yZero - ((p.cumKc - yMin) / ySpan) * (curveAreaH - 10));
 			gPlot.setColor(livePurple);
-			if (points.size() == 1)
+			boolean isHoveredDot = (hoveredTarget != null && hoveredTarget.record != null && hoveredTarget.record == p.rec && !hoveredTarget.isDrop);
+			if (points.size() == 1 || isHoveredDot)
 			{
 				gPlot.fillOval(x - 4, y - 4, 8, 8);
 				gPlot.setColor(Color.WHITE);
@@ -855,6 +858,15 @@ public class TimelineChartRenderer
 			else
 			{
 				gPlot.fillOval(x - 2, y - 2, 4, 4);
+			}
+			if (p.rec != null)
+			{
+				String tip = p.rec.getRaidType().name()
+					+ (p.rec.getGameKc() > 0 ? " #" + p.rec.getGameKc() : "")
+					+ " | " + p.fullDateLabel
+					+ String.format(Locale.US, " (P:%.2f%% T:%.2f%%)",
+						p.rec.getEffectivePersonalProb() * 100.0, p.rec.getEffectiveTeamProb() * 100.0);
+				targets.add(new HitTarget(x, y, 10.0, false, p.rec, tip));
 			}
 		}
 
