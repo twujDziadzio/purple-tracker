@@ -60,7 +60,7 @@ public class ComprehensiveCornerCaseTest
 		File f = Files.createTempFile("rpt_cc_clog_", ".json").toFile();
 		f.deleteOnExit();
 		Files.writeString(f.toPath(), "[20997, 21043, 21043]");
-		CollectionLogStore cs = new CollectionLogStore(f);
+		CollectionLogStore cs = new CollectionLogStore(f, new com.google.gson.Gson());
 		Assert.assertTrue(cs.isObtained(20997));
 		Assert.assertEquals(1, cs.getQuantity(20997));
 
@@ -68,14 +68,14 @@ public class ComprehensiveCornerCaseTest
 		Assert.assertEquals(4, cs.getQuantity(20997));
 
 		// Re-open from disk -> dupe qty 4 must survive!
-		CollectionLogStore reloaded = new CollectionLogStore(f);
+		CollectionLogStore reloaded = new CollectionLogStore(f, new com.google.gson.Gson());
 		Assert.assertEquals(4, reloaded.getQuantity(20997));
 
 		// Zero qty in JSON must NOT mark item obtained
 		File fZero = Files.createTempFile("rpt_cc_zero_", ".json").toFile();
 		fZero.deleteOnExit();
 		Files.writeString(fZero.toPath(), "{\"20997\": 0, \"21043\": 2}");
-		CollectionLogStore cz = new CollectionLogStore(fZero);
+		CollectionLogStore cz = new CollectionLogStore(fZero, new com.google.gson.Gson());
 		Assert.assertFalse(cz.isObtained(20997));
 		Assert.assertTrue(cz.isObtained(21043));
 		Assert.assertEquals(2, cz.getQuantity(21043));
@@ -93,17 +93,17 @@ public class ComprehensiveCornerCaseTest
 		File f = Files.createTempFile("rpt_cc_lt_", ".json").toFile();
 		f.deleteOnExit();
 		Files.deleteIfExists(f.toPath());
-		CollectionLogStore cs = new CollectionLogStore(f);
+		CollectionLogStore cs = new CollectionLogStore(f, new com.google.gson.Gson());
 		cs.markObtainedByIdWithQuantity(34681, 1);
 		cs.bootstrapFromLootTrackerJson("{\"drops\":[34681,4]}");
-		CollectionLogStore reloaded = new CollectionLogStore(f);
+		CollectionLogStore reloaded = new CollectionLogStore(f, new com.google.gson.Gson());
 		Assert.assertEquals(4, reloaded.getQuantity(34681));
 	}
 
 	@Test
 	public void testTobDeathBoundaryUnderscoreAndDedupe()
 	{
-		TimelineStore st = new TimelineStore(null, false);
+		TimelineStore st = new TimelineStore(null, false, new com.google.gson.Gson());
 		RaidCollectorManager mgr = new RaidCollectorManager(st);
 		mgr.updateLiveTobState(3);
 		long now = 1_700_000_000_000L;
@@ -121,7 +121,7 @@ public class ComprehensiveCornerCaseTest
 	@Test
 	public void testCoxSpecialLootWithIronmanPrefixAndLateCommitCallback()
 	{
-		TimelineStore st = new TimelineStore(null, false);
+		TimelineStore st = new TimelineStore(null, false, new com.google.gson.Gson());
 		final int[] callbacks = {0};
 		st.setCommitListener(r -> callbacks[0]++);
 		RaidCollectorManager mgr = new RaidCollectorManager(st);
@@ -142,7 +142,7 @@ public class ComprehensiveCornerCaseTest
 	@Test
 	public void testClanBroadcastIgnoredOnPersonalTimeline()
 	{
-		TimelineStore st = new TimelineStore(null, false);
+		TimelineStore st = new TimelineStore(null, false, new com.google.gson.Gson());
 		RaidCollectorManager mgr = new RaidCollectorManager(st);
 		mgr.onChatMessage("RandomGuy received special loot from a raid: Twisted bow", "twujDziadzio", 1_700_000_000_000L, false);
 		Assert.assertTrue(st.getAllRecords().isEmpty());
@@ -151,7 +151,7 @@ public class ComprehensiveCornerCaseTest
 	@Test
 	public void testTimelineSortTieBreakByKc()
 	{
-		TimelineStore st = new TimelineStore(null, false);
+		TimelineStore st = new TimelineStore(null, false, new com.google.gson.Gson());
 		RaidRecord r2 = new RaidRecord(RaidType.TFA, 102, 1_000_000L, 3, 300, 660, 0, 0.075, 0.034, false, 0, "", "", "Me", true);
 		RaidRecord r1 = new RaidRecord(RaidType.TFA, 101, 1_000_000L, 3, 300, 660, 0, 0.075, 0.034, false, 0, "", "", "Me", true);
 		st.addRecordDirect(r2);
@@ -164,7 +164,7 @@ public class ComprehensiveCornerCaseTest
 	@Test
 	public void testClanSyncRejectsEmptyOrEstimatedSingleEvent()
 	{
-		ClanSyncClient cli = new ClanSyncClient(new okhttp3.OkHttpClient());
+		ClanSyncClient cli = new ClanSyncClient(new okhttp3.OkHttpClient(), new com.google.gson.Gson());
 		RaidRecord est = new RaidRecord(RaidType.TFA, 0, 1_000_000L, 3, 0, 0, 0, 0.075, 0.034, false, 0, "", "", "Me", true);
 		Assert.assertFalse(cli.submitRaidEventAsync(ClanSyncClient.DEFAULT_ENDPOINT, "test-g", "Me", est).join());
 		Assert.assertFalse(cli.submitRaidBatchAsync(ClanSyncClient.DEFAULT_ENDPOINT, "", "Me", Collections.emptyList()).join());

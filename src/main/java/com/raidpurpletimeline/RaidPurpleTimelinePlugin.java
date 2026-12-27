@@ -88,6 +88,9 @@ public class RaidPurpleTimelinePlugin extends Plugin
 	@Inject
 	private okhttp3.OkHttpClient okHttpClient;
 
+	@Inject
+	private com.google.gson.Gson gson;
+
 	private TimelineStore store;
 	private CollectionLogStore clogStore;
 	private ClanSyncClient clanSyncClient;
@@ -108,8 +111,8 @@ public class RaidPurpleTimelinePlugin extends Plugin
 		File clogFile = new File(dataDir, "clog_obtained_v2.json");
 
 		// Clean post-install tracking (no screenshot scraping or hardcoded historical seed)
-		store = new TimelineStore(historyFile, false);
-		clanSyncClient = new ClanSyncClient(okHttpClient);
+		store = new TimelineStore(historyFile, false, gson);
+		clanSyncClient = new ClanSyncClient(okHttpClient, gson);
 		store.setCommitListener(rec -> {
 			String phrase = config.groupPhrase();
 			ClanSyncClient sync = clanSyncClient;
@@ -128,13 +131,13 @@ public class RaidPurpleTimelinePlugin extends Plugin
 					});
 			}
 		});
-		clogStore = new CollectionLogStore(clogFile);
+		clogStore = new CollectionLogStore(clogFile, gson);
 		clogStore.bootstrapFromTimelineStore(store);
 
 		collector = new RaidCollectorManager(store, clogStore);
 		collector.setSpoilerProtection(true);
 
-		IconSpriteLoader iconLoader = new IconSpriteLoader(itemManager);
+		IconSpriteLoader iconLoader = new IconSpriteLoader(itemManager, gson);
 		chartRenderer = new TimelineChartRenderer(iconLoader, clogStore);
 		// Dedicated renderer for the in-game hover overlay so it never overwrites the dashboard's hit targets / toggle bounds
 		TimelineChartRenderer overlayRenderer = new TimelineChartRenderer(iconLoader, clogStore);

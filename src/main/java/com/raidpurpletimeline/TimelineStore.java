@@ -1,7 +1,7 @@
 package com.raidpurpletimeline;
 
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
+import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import java.io.File;
 import java.io.FileReader;
@@ -18,7 +18,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 public class TimelineStore
 {
-	private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
+	private final Gson gson;
 	private final File storageFile;
 	private final List<RaidRecord> records = new CopyOnWriteArrayList<>();
 	private final List<Runnable> changeListeners = new CopyOnWriteArrayList<>();
@@ -32,8 +32,9 @@ public class TimelineStore
 		this.commitListener = listener;
 	}
 
-	public TimelineStore(File storageFile, boolean seedFromEmbeddedIfEmpty)
+	public TimelineStore(File storageFile, boolean seedFromEmbeddedIfEmpty, Gson gson)
 	{
+		this.gson = java.util.Objects.requireNonNull(gson, "Gson must be injected").newBuilder().setPrettyPrinting().create();
 		this.storageFile = storageFile;
 		load(seedFromEmbeddedIfEmpty);
 	}

@@ -45,7 +45,7 @@ public class Headless100ScreenshotSuite
 		File outDir = new File("C:/Users/bryja/.gemini/antigravity/brain/89062153-5d08-4314-8d06-44c874c12170/review_100");
 		outDir.mkdirs();
 
-		IconSpriteLoader icons = new IconSpriteLoader(null);
+		IconSpriteLoader icons = new IconSpriteLoader(null, new com.google.gson.Gson());
 		Random rng = new Random(2026L);
 		int shot = 0;
 
@@ -303,7 +303,7 @@ public class Headless100ScreenshotSuite
 
 		if (clanLive != null)
 		{
-			ClanSyncClient noOp = new ClanSyncClient(new okhttp3.OkHttpClient())
+			ClanSyncClient noOp = new ClanSyncClient(new okhttp3.OkHttpClient(), new com.google.gson.Gson())
 			{
 				@Override
 				public CompletableFuture<GroupInfo> fetchGroupMembersAsync(String ep, String gc)
@@ -419,7 +419,7 @@ public class Headless100ScreenshotSuite
 		File f = Files.createTempFile("rpt_100_", ".json").toFile();
 		f.deleteOnExit();
 		Files.deleteIfExists(f.toPath());
-		return new TimelineStore(f, false);
+		return new TimelineStore(f, false, new com.google.gson.Gson());
 	}
 
 	private static CollectionLogStore emptyClog() throws Exception
@@ -427,7 +427,7 @@ public class Headless100ScreenshotSuite
 		File f = Files.createTempFile("rpt_100c_", ".json").toFile();
 		f.deleteOnExit();
 		Files.deleteIfExists(f.toPath());
-		return new CollectionLogStore(f);
+		return new CollectionLogStore(f, new com.google.gson.Gson());
 	}
 
 	private static CollectionLogStore clogOf(String json) throws Exception

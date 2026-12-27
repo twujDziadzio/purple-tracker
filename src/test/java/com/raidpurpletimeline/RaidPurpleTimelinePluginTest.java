@@ -40,8 +40,8 @@ public class RaidPurpleTimelinePluginTest
 		tempClog.deleteOnExit();
 		Files.deleteIfExists(tempClog.toPath());
 
-		TimelineStore store = new TimelineStore(tempStore, false);
-		CollectionLogStore clog = new CollectionLogStore(tempClog);
+		TimelineStore store = new TimelineStore(tempStore, false, new com.google.gson.Gson());
+		CollectionLogStore clog = new CollectionLogStore(tempClog, new com.google.gson.Gson());
 		RaidCollectorManager collector = new RaidCollectorManager(store, clog);
 		collector.setSpoilerProtection(true);
 		collector.setCurrentPartySize(3);
@@ -92,7 +92,7 @@ public class RaidPurpleTimelinePluginTest
 		File tempClog = Files.createTempFile("rpt_lt_boot_", ".json").toFile();
 		tempClog.deleteOnExit();
 		Files.deleteIfExists(tempClog.toPath());
-		CollectionLogStore clog = new CollectionLogStore(tempClog);
+		CollectionLogStore clog = new CollectionLogStore(tempClog, new com.google.gson.Gson());
 		clog.bootstrapFromLootTrackerJson("{\"kills\":408,\"drops\":[34719,1,34681,2,34679,4,34727,2]}");
 		Assert.assertEquals(4, clog.getObtainedCountForRaid(RaidType.TFA));
 		Assert.assertFalse(clog.isObtained(34717)); // Obligator still missing
@@ -101,9 +101,9 @@ public class RaidPurpleTimelinePluginTest
 	@Test
 	public void testEntranceAndChestHoverDetectionExcludesBankers()
 	{
-		TimelineStore store = new TimelineStore(null, false);
+		TimelineStore store = new TimelineStore(null, false, new com.google.gson.Gson());
 		RaidCollectorManager collector = new RaidCollectorManager(store);
-		IconSpriteLoader icons = new IconSpriteLoader(null);
+		IconSpriteLoader icons = new IconSpriteLoader(null, new com.google.gson.Gson());
 		TimelineChartRenderer renderer = new TimelineChartRenderer(icons);
 		RaidPurpleTimelineConfig cfg = new RaidPurpleTimelineConfig()
 		{
@@ -186,7 +186,7 @@ public class RaidPurpleTimelinePluginTest
 		tempClog.deleteOnExit();
 		Files.deleteIfExists(tempClog.toPath());
 
-		TimelineStore store = new TimelineStore(tempFile, false);
+		TimelineStore store = new TimelineStore(tempFile, false, new com.google.gson.Gson());
 		long baseTs = 1765000000000L;
 		for (int i = 1; i <= 10; i++)
 		{
@@ -210,10 +210,10 @@ public class RaidPurpleTimelinePluginTest
 				isDrop && isMine
 			));
 		}
-		CollectionLogStore clog = new CollectionLogStore(tempClog);
+		CollectionLogStore clog = new CollectionLogStore(tempClog, new com.google.gson.Gson());
 		clog.bootstrapFromTimelineStore(store);
 
-		IconSpriteLoader icons = new IconSpriteLoader(null);
+		IconSpriteLoader icons = new IconSpriteLoader(null, new com.google.gson.Gson());
 		TimelineChartRenderer renderer = new TimelineChartRenderer(icons, clog);
 
 		BufferedImage canvas = new BufferedImage(668, 362, BufferedImage.TYPE_INT_ARGB);

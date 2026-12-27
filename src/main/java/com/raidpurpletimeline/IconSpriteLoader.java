@@ -19,13 +19,15 @@ import net.runelite.client.game.ItemManager;
 public class IconSpriteLoader
 {
 	private final ItemManager itemManager;
+	private final Gson gson;
 	private final Map<String, BufferedImage> embeddedIcons = new ConcurrentHashMap<>();
 	private final Map<Integer, BufferedImage> itemCache = new ConcurrentHashMap<>();
 	private final BufferedImage skullChestSprite;
 
-	public IconSpriteLoader(ItemManager itemManager)
+	public IconSpriteLoader(ItemManager itemManager, Gson gson)
 	{
 		this.itemManager = itemManager;
+		this.gson = java.util.Objects.requireNonNull(gson, "Gson must be injected");
 		this.skullChestSprite = buildSkullChestSprite();
 		loadEmbeddedVerifiedIcons();
 	}
@@ -41,7 +43,7 @@ public class IconSpriteLoader
 			Type mapType = new TypeToken<Map<String, String>>()
 			{
 			}.getType();
-			Map<String, String> raw = new Gson().fromJson(new InputStreamReader(is, StandardCharsets.UTF_8), mapType);
+			Map<String, String> raw = gson.fromJson(new InputStreamReader(is, StandardCharsets.UTF_8), mapType);
 			if (raw == null)
 			{
 				return;

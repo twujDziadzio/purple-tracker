@@ -35,7 +35,7 @@ public class HeadlessHeavyStressQa
 		File outDir = new File("C:/Users/bryja/.gemini/antigravity/brain/89062153-5d08-4314-8d06-44c874c12170/stress_qa");
 		outDir.mkdirs();
 
-		IconSpriteLoader icons = new IconSpriteLoader(null);
+		IconSpriteLoader icons = new IconSpriteLoader(null, new com.google.gson.Gson());
 		int[] tfaIds = {34717, 34681, 34679, 34727, 34719};
 		String[] tfaNames = {"Obligator (uncharged)", "Ascension crossbows", "Horn of Bran", "Zorya's tome (uncharged)", "Rondache"};
 		String[] mates = {"Kamyk", "Monomer", "Bohuze", "Prox", "Roman", "Elbflo", "Coolee", "Zygmunt", "Szybki"};
@@ -184,7 +184,7 @@ public class HeadlessHeavyStressQa
 
 		if (clanLive != null)
 		{
-			ClanSyncClient noOpClient = new ClanSyncClient(new okhttp3.OkHttpClient())
+			ClanSyncClient noOpClient = new ClanSyncClient(new okhttp3.OkHttpClient(), new com.google.gson.Gson())
 			{
 				@Override
 				public CompletableFuture<GroupInfo> fetchGroupMembersAsync(String ep, String gc)
@@ -266,7 +266,7 @@ public class HeadlessHeavyStressQa
 		File f = Files.createTempFile("rpt_st_", ".json").toFile();
 		f.deleteOnExit();
 		Files.deleteIfExists(f.toPath());
-		return new TimelineStore(f, false);
+		return new TimelineStore(f, false, new com.google.gson.Gson());
 	}
 
 	private static CollectionLogStore emptyClog() throws Exception
@@ -274,7 +274,7 @@ public class HeadlessHeavyStressQa
 		File f = Files.createTempFile("rpt_sc_", ".json").toFile();
 		f.deleteOnExit();
 		Files.deleteIfExists(f.toPath());
-		return new CollectionLogStore(f);
+		return new CollectionLogStore(f, new com.google.gson.Gson());
 	}
 
 	private static CollectionLogStore tfaClog() throws Exception

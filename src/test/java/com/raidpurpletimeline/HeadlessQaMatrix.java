@@ -40,7 +40,7 @@ public class HeadlessQaMatrix
 			: new File("C:/Users/bryja/.gemini/antigravity/brain/89062153-5d08-4314-8d06-44c874c12170/qa_matrix");
 		outDir.mkdirs();
 
-		IconSpriteLoader icons = new IconSpriteLoader(null);
+		IconSpriteLoader icons = new IconSpriteLoader(null, new com.google.gson.Gson());
 
 		// 1. Fresh install (0 raids, 0 KC, empty clog)
 		{
@@ -260,7 +260,7 @@ public class HeadlessQaMatrix
 		if (clanLive != null)
 		{
 			// Put view in "live mode" with a dummy phrase supplier that does NOT hit the network
-			ClanSyncClient noOpClient = new ClanSyncClient(new okhttp3.OkHttpClient())
+			ClanSyncClient noOpClient = new ClanSyncClient(new okhttp3.OkHttpClient(), new com.google.gson.Gson())
 			{
 				@Override
 				public CompletableFuture<GroupInfo> fetchGroupMembersAsync(String ep, String gc)
@@ -348,7 +348,7 @@ public class HeadlessQaMatrix
 		File f = Files.createTempFile("rpt_qa_", ".json").toFile();
 		f.deleteOnExit();
 		Files.deleteIfExists(f.toPath());
-		return new TimelineStore(f, false);
+		return new TimelineStore(f, false, new com.google.gson.Gson());
 	}
 
 	private static CollectionLogStore emptyClog() throws Exception
@@ -356,7 +356,7 @@ public class HeadlessQaMatrix
 		File f = Files.createTempFile("rpt_qa_clog_", ".json").toFile();
 		f.deleteOnExit();
 		Files.deleteIfExists(f.toPath());
-		return new CollectionLogStore(f);
+		return new CollectionLogStore(f, new com.google.gson.Gson());
 	}
 
 	private static CollectionLogStore tfa9Clog() throws Exception

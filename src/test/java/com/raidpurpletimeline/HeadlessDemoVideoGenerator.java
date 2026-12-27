@@ -62,11 +62,11 @@ public class HeadlessDemoVideoGenerator
 		tempClogFile.deleteOnExit();
 		Files.deleteIfExists(tempClogFile.toPath());
 
-		TimelineStore store = new TimelineStore(tempStoreFile, true);
+		TimelineStore store = new TimelineStore(tempStoreFile, true, new com.google.gson.Gson());
 		// Enrich seeded demo raids with realistic exact points & % chances (as if tracked since install!)
 		enrichDemoProbabilities(store);
 
-		CollectionLogStore clogStore = new CollectionLogStore(tempClogFile);
+		CollectionLogStore clogStore = new CollectionLogStore(tempClogFile, new com.google.gson.Gson());
 		// Bootstrap realistic unlocked Clog items (4/5 TFA -> only Obligator missing; 5/12 CoX; 2/7 ToA)
 		clogStore.bootstrapFromTimelineStore(store);
 
@@ -74,7 +74,7 @@ public class HeadlessDemoVideoGenerator
 		collector.setSpoilerProtection(true);
 		collector.setCurrentPartySize(3);
 
-		IconSpriteLoader iconLoader = new IconSpriteLoader(null);
+		IconSpriteLoader iconLoader = new IconSpriteLoader(null, new com.google.gson.Gson());
 		TimelineChartRenderer chartRenderer = new TimelineChartRenderer(iconLoader, clogStore);
 		PurpleTimelineDashboardView dashboardView = new PurpleTimelineDashboardView(
 			store, clogStore, iconLoader, chartRenderer, "twujDziadzio"

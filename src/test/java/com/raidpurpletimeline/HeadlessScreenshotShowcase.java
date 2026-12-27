@@ -38,7 +38,7 @@ public class HeadlessScreenshotShowcase
 			outDir.mkdirs();
 		}
 
-		IconSpriteLoader icons = new IconSpriteLoader(null);
+		IconSpriteLoader icons = new IconSpriteLoader(null, new com.google.gson.Gson());
 		TimelineStore tfaStore = createSeededStore();
 		CollectionLogStore tfaClog = createClogStore(tfaStore);
 		enrichPreInstallAndLive(tfaStore);
@@ -61,11 +61,11 @@ public class HeadlessScreenshotShowcase
 		File emptyStoreFile = Files.createTempFile("rpt_empty_v4_", ".json").toFile();
 		emptyStoreFile.deleteOnExit();
 		Files.deleteIfExists(emptyStoreFile.toPath());
-		TimelineStore emptyStore = new TimelineStore(emptyStoreFile, false);
+		TimelineStore emptyStore = new TimelineStore(emptyStoreFile, false, new com.google.gson.Gson());
 		File emptyClogFile = Files.createTempFile("rpt_empty_clog_v4_", ".json").toFile();
 		emptyClogFile.deleteOnExit();
 		Files.deleteIfExists(emptyClogFile.toPath());
-		CollectionLogStore emptyClog = new CollectionLogStore(emptyClogFile);
+		CollectionLogStore emptyClog = new CollectionLogStore(emptyClogFile, new com.google.gson.Gson());
 		emptyClog.bootstrapFromLootTrackerJson("{\"drops\":[34719,1,34681,2,34679,4,34727,2]}");
 		renderPair(
 			new File(outDir, "v4_shot3_fresh_user_graph.png"),
@@ -102,7 +102,7 @@ public class HeadlessScreenshotShowcase
 		File f = Files.createTempFile("rpt_shot4_store_", ".json").toFile();
 		f.deleteOnExit();
 		Files.deleteIfExists(f.toPath());
-		return new TimelineStore(f, true);
+		return new TimelineStore(f, true, new com.google.gson.Gson());
 	}
 
 	private static CollectionLogStore createClogStore(TimelineStore store) throws Exception
@@ -110,7 +110,7 @@ public class HeadlessScreenshotShowcase
 		File f = Files.createTempFile("rpt_shot4_clog_", ".json").toFile();
 		f.deleteOnExit();
 		Files.deleteIfExists(f.toPath());
-		CollectionLogStore cs = new CollectionLogStore(f);
+		CollectionLogStore cs = new CollectionLogStore(f, new com.google.gson.Gson());
 		cs.bootstrapFromTimelineStore(store);
 		return cs;
 	}

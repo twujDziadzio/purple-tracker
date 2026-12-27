@@ -1,7 +1,7 @@
 package com.raidpurpletimeline;
 
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
+import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -22,14 +22,15 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 public class CollectionLogStore
 {
-	private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
+	private final Gson gson;
 	private final File storageFile;
 	private final Map<Integer, Integer> obtainedQuantities = new ConcurrentHashMap<>();
 	private final Set<Integer> obtainedCanonicalIds = ConcurrentHashMap.newKeySet();
 	private final List<Runnable> changeListeners = new CopyOnWriteArrayList<>();
 
-	public CollectionLogStore(File storageFile)
+	public CollectionLogStore(File storageFile, Gson gson)
 	{
+		this.gson = java.util.Objects.requireNonNull(gson, "Gson must be injected").newBuilder().setPrettyPrinting().create();
 		this.storageFile = storageFile;
 		load();
 	}

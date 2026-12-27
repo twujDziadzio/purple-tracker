@@ -179,7 +179,7 @@ public class ClanSyncClient
 						return;
 					}
 					List<ClanClogEntry> out = new ArrayList<>();
-					JsonObject obj = GSON.fromJson(r.body().string(), JsonObject.class);
+					JsonObject obj = gson.fromJson(r.body().string(), JsonObject.class);
 					JsonArray arr = obj.getAsJsonArray("items");
 					if (arr != null)
 					{
@@ -231,12 +231,13 @@ public class ClanSyncClient
 		return future;
 	}
 
-	private static final com.google.gson.Gson GSON = new com.google.gson.Gson();
+	private final com.google.gson.Gson gson;
 	private final OkHttpClient http;
 
-	public ClanSyncClient(OkHttpClient http)
+	public ClanSyncClient(OkHttpClient http, com.google.gson.Gson gson)
 	{
 		this.http = java.util.Objects.requireNonNull(http, "OkHttpClient must be injected");
+		this.gson = java.util.Objects.requireNonNull(gson, "Gson must be injected");
 	}
 
 	private static String normalizeBaseUrl(String endpointUrl)
@@ -293,7 +294,7 @@ public class ClanSyncClient
 						return;
 					}
 					List<String> out = new ArrayList<>();
-					JsonObject obj = GSON.fromJson(r.body().string(), JsonObject.class);
+					JsonObject obj = gson.fromJson(r.body().string(), JsonObject.class);
 					JsonArray arr = obj.getAsJsonArray("members");
 					if (arr != null)
 					{
@@ -496,7 +497,7 @@ public class ClanSyncClient
 						return;
 					}
 					List<RaidRecord> out = new ArrayList<>();
-					JsonObject obj = GSON.fromJson(r.body().string(), JsonObject.class);
+					JsonObject obj = gson.fromJson(r.body().string(), JsonObject.class);
 					JsonArray arr = obj.getAsJsonArray("raids");
 					if (arr != null)
 					{
